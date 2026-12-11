@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHEEKY - Your Music World</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#09090e;color:white;font-family:Arial,sans-serif}
+header{padding:20px;display:flex;justify-content:space-between;align-items:center;background:#11111a}
+.logo{font-size:27px;font-weight:900;color:#bd70ff;letter-spacing:2px}
+button{cursor:pointer;border:0}
+.premium,.upload{background:#b65cff;color:white;border-radius:25px;padding:11px 16px;font-weight:bold}
+main{padding:22px;max-width:900px;margin:auto;padding-bottom:150px}
+h1{font-size:30px}
+.subtitle{color:#aaa}
+.search{width:100%;padding:15px;border-radius:12px;background:#20202b;border:1px solid #373747;color:white;font-size:16px;margin:18px 0}
+.section{margin-top:30px}
+.section h2{font-size:21px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.card{background:#191923;border-radius:15px;padding:12px;cursor:pointer}
+.cover{width:100%;aspect-ratio:1;border-radius:11px;display:grid;place-items:center;font-size:52px;background:linear-gradient(135deg,#5424a2,#e05ca8)}
+.card h3{margin-bottom:4px}
+.card p{color:#aaa;font-size:13px}
+.track{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #282833}
+.trackart{width:48px;height:48px;flex-shrink:0;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,#512c8d,#d44c91);font-size:24px}
+.trackinfo{flex:1;min-width:0}
+.trackinfo p{color:#aaa;margin:5px 0;font-size:13px}
+.trackinfo strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.play{background:#b65cff;color:white;border-radius:50%;width:40px;height:40px;font-size:17px}
+.uploadarea{background:#191923;padding:18px;border-radius:15px;margin-top:20px}
+.uploadarea p{color:#aaa;font-size:14px}
+.upload{border-radius:12px;font-size:15px}
+#fileInput{display:none}
+.player{position:fixed;bottom:60px;left:0;width:100%;background:#292033;padding:10px 14px;display:flex;align-items:center;gap:10px;border-top:1px solid #644080;z-index:5}
+.playerinfo{flex:1;min-width:0}
+.playerinfo strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.playerinfo small{color:#bbb}
+.player button{background:none;color:white;font-size:22px}
+#progress{width:100%;accent-color:#c16bff}
+.hidden{display:none!important}
+nav{position:fixed;bottom:0;left:0;width:100%;background:#15151e;display:flex;justify-content:space-around;padding:10px 5px;border-top:1px solid #30303a;z-index:6}
+nav button{background:none;color:#bbb;font-size:12px}
+nav span{display:block;font-size:21px;margin-bottom:4px}
+@media(min-width:600px){.cards{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">CHEEKY ♪</div>
+<button class="premium" onclick="alert('CHEEKY Premium coming soon!')">GO PREMIUM</button>
+</header>
+
+<main>
+<h1>Feel the music. 🎧</h1>
+<p class="subtitle">Your music. Your vibe. Your world.</p>
+
+<input class="search" id="search" placeholder="Search songs or artists..." oninput="filterSongs()">
+
+<div class="uploadarea">
+<h2>🎵 Add your music</h2>
+<p>Upload songs directly from your phone.</p>
+<input type="file" id="fileInput" accept="audio/*" multiple>
+<button class="upload" onclick="document.getElementById('fileInput').click()">＋ Upload Music</button>
+</div>
+
+<div class="section">
+<h2>Discover your vibe</h2>
+<div class="cards">
+<div class="card" onclick="showCategory('Chill')">
+<div class="cover">🌙</div><h3>Chill vibes</h3><p>Relax and unwind</p>
+</div>
+<div class="card" onclick="showCategory('Energy')">
+<div class="cover">🔥</div><h3>Energy</h3><p>Feel the rhythm</p>
+</div>
+<div class="card" onclick="showCategory('Focus')">
+<div class="cover">🎹</div><h3>Focus</h3><p>Find your flow</p>
+</div>
+<div class="card" onclick="showCategory('Trending')">
+<div class="cover">🚀</div><h3>Trending</h3><p>Discover new sounds</p>
+</div>
+</div>
+</div>
+
+<div class="section" id="library">
+<h2 id="listTitle">Featured music</h2>
+<div id="songs"></div>
+</div>
+</main>
+
+<div class="player">
+<div class="trackart">🎵</div>
+<div class="playerinfo">
+<strong id="nowPlaying">Choose a song</strong>
+<small id="status">CHEEKY Music Player</small>
+<input type="range" id="progress" value="0" min="0" max="100">
+</div>
+<button onclick="previousSong()">⏮</button>
+<button onclick="togglePlay()" id="mainPlay">▶</button>
+<button onclick="nextSong()">⏭</button>
+</div>
+
+<nav>
+<button onclick="window.scrollTo(0,0)"><span>⌂</span>Home</button>
+<button onclick="document.getElementById('search').focus()"><span>⌕</span>Search</button>
+<button onclick="goLibrary()"><span>♫</span>Library</button>
+<button onclick="alert('CHEEKY Profile coming soon!')"><span>👤</span>Profile</button>
+</nav>
+
+<audio id="audio"></audio>
+
+<script>
+const songs = [
+{name:"Dreams",artist:"CHEEKY Beats",category:"Chill",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"},
+{name:"Midnight Flow",artist:"CHEEKY Beats",category:"Energy",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"},
+{name:"Golden Moments",artist:"CHEEKY Beats",category:"Focus",url:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"}
+];
+
+let current = -1;
+let categoryFilter = "All";
+const audio = document.getElementById("audio");
+
+function renderSongs(){
+const container = document.getElementById("songs");
+const query = document.getElementById("search").value.toLowerCase();
+
+container.innerHTML = "";
+
+songs.forEach((song,index)=>{
+if(categoryFilter !== "All" && categoryFilter !== "Trending" && song.category !== categoryFilter) return;
+
+if(!song.name.toLowerCase().includes(query) &&
+!song.artist.toLowerCase().includes(query)) return;
+
+const track = document.createElement("div");
+track.className = "track";
+
+const art = document.createElement("div");
+art.className = "trackart";
+art.textContent = song.uploaded ? "🎧" : "🎵";
+
+const info = document.createElement("div");
+info.className = "trackinfo";
+
+const name = document.createElement("strong");
+name.textContent = song.name;
+
+const artist = document.createElement("p");
+artist.textContent = song.artist;
+
+info.append(name,artist);
+
+const play = document.createElement("button");
+play.className = "play";
+play.textContent = current === index && !audio.paused ? "Ⅱ" : "▶";
+play.onclick = ()=>playSong(index);
+
+track.append(art,info,play);
+container.appendChild(track);
+});
+}
+
+function playSong(index){
+if(index < 0 || index >= songs.length) return;
+
+current = index;
+audio.src = songs[index].url;
+
+document.getElementById("nowPlaying").textContent = songs[index].name;
+document.getElementById("status").textContent = "Now playing";
+
+audio.play().then(()=>{
+document.getElementById("mainPlay").textContent = "Ⅱ";
+renderSongs();
+}).catch(()=>{
+document.getElementById("status").textContent = "Unable to play. Check your connection or audio file.";
+});
+
+}
+
+function togglePlay(){
+if(current === -1){
+playSong(0);
+return;
+}
+
+if(audio.paused){
+audio.play().then(()=>{
+document.getElementById("mainPlay").textContent = "Ⅱ";
+renderSongs();
+}).catch(()=>{
+document.getElementById("status").textContent = "Unable to play this song.";
+});
+}else{
+audio.pause();
+document.getElementById("mainPlay").textContent = "▶";
+renderSongs();
+}
+}
+
+function nextSong(){
+if(songs.length === 0) return;
+playSong((current + 1) % songs.length);
+}
+
+function previousSong(){
+if(songs.length === 0) return;
+if(current <= 0) playSong(songs.length - 1);
+else playSong(current - 1);
+}
+
+audio.addEventListener("ended",nextSong);
+
+audio.addEventListener("timeupdate",()=>{
+if(audio.duration){
+document.getElementById("progress").value =
+(audio.currentTime/audio.duration)*100;
+}
+});
+
+document.getElementById("progress").addEventListener("input",function(){
+if(audio.duration){
+audio.currentTime = (this.value/100)*audio.duration;
+}
+});
+
+document.getElementById("fileInput").addEventListener("change",function(event){
+const files = Array.from(event.target.files);
+
+files.forEach(file=>{
+if(!file.type.startsWith("audio/")) return;
+
+const url = URL.createObjectURL(file);
+
+songs.push({
+name:file.name.replace(/\.[^/.]+$/,""),
+artist:"Your Music",
+category:"Trending",
+url:url,
+uploaded:true
+});
+});
+
+categoryFilter = "All";
+document.getElementById("search").value = "";
+document.getElementById("listTitle").textContent = "Your music library";
+renderSongs();
+
+document.getElementById("status").textContent =
+files.length + " file(s) added to your library";
+
+this.value = "";
+});
+
+function filterSongs(){
+categoryFilter = "All";
+document.getElementById("listTitle").textContent = "Search results";
+renderSongs();
+}
+
+function showCategory(category){
+categoryFilter = category;
+document.getElementById("listTitle").textContent = category + " music";
+renderSongs();
+document.getElementById("library").scrollIntoView({behavior:"smooth"});
+}
+
+function goLibrary(){
+categoryFilter = "All";
+document.getElementById("search").value = "";
+document.getElementById("listTitle").textContent = "Your music library";
+renderSongs();
+document.getElementById("library").scrollIntoView({behavior:"smooth"});
+}
+
+renderSongs();
+</script>
+</body>
+  </html>
+  
